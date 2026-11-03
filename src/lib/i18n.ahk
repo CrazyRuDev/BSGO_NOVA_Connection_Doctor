@@ -200,6 +200,10 @@ S("g_not_started", "игра не запущена за 5 мин", "game not sta
 S("g_closed", "игра закрылась до входа в мир", "game closed before entering the world")
 S("g_hang", "зависло (нет входа за 3 мин)", "hung (no world within 3 min)")
 S("g_cancelled", "отменено", "cancelled")
+S("g_world_user", "ВОШЁЛ В МИР (со слов игрока: лог игры не обновлялся)", "ENTERED THE WORLD (player's answer: the game log was not updated)")
+S("no_game_log", "лог игры не обновлялся", "the game log was not updated")
+S("ask_world_q", "Игра подключилась к игровому серверу, но её лог не обновляется — сам вход в мир я увидеть не могу.`n`nВы вошли в мир (видели свой корабль в космосе)?"
+    , "The game connected to the game server, but its log is not being updated, so I cannot see entering the world myself.`n`nDid you enter the world (see your ship in space)?")
 S("narrow_offer", "Вход в мир подтверждён, но с Game Filter TCP — он перехватывает все порты 1024–65535 и может мешать другим играм.`n`nСделать узкую версию этой стратегии только для портов и IP игры и проверить её в игре (с выключенным Game Filter)?"
     , "Entering the world is confirmed, but with Game Filter TCP — it intercepts all ports 1024–65535 and may affect other games.`n`nCreate a narrow version of this strategy only for the game's ports and IP and test it in game (with Game Filter off)?")
 S("narrow", "узкая версия", "narrow version")

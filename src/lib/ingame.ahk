@@ -58,11 +58,15 @@ WatchGame(progressFn) {
     gameStart := DateAdd(A_Now, -2, "Seconds")
     tGame := A_TickCount
     res.cmdHosts := GameCmdHosts(gamePid)
+    logSeen := false
     loop {
         CollectGamePorts(gamePid, res.ports)
         txt := ""
-        if (GameLogFile != "" && FileExist(GameLogFile) && FileGetTime(GameLogFile, "M") >= gameStart)
-            txt := ReadShared(GameLogFile)
+        for logFile in GameLogCandidates()
+            if (FileExist(logFile) && FileGetTime(logFile, "M") >= gameStart) {
+                txt := ReadShared(logFile), logSeen := true
+                break
+            }
         if InStr(txt, WORLD_MARKER) {
             loop 10 {                                     ; ещё 5 с собираем соединения уже в мире
                 CollectGamePorts(gamePid, res.ports)
@@ -75,11 +79,11 @@ WatchGame(progressFn) {
         if RegExMatch(txt, "i)10054|forcibly closed")
             return Finish(res, "WSA 10054")
         if !ProcessExist(gamePid)
-            return Finish(res, T("g_closed"))
+            return AskWorldIfNoLog(res, logSeen, tGame, T("g_closed"))
         if ScanStop
             return Finish(res, T("g_cancelled"))
         if (A_TickCount - tGame > WAIT_WORLD_MS)
-            return Finish(res, T("g_hang"))
+            return AskWorldIfNoLog(res, logSeen, tGame, T("g_hang"))
         progressFn(Format(T("g_wait_world"), (A_TickCount - tGame) / 1000))
         Sleep(1000)
     }
@@ -88,6 +92,34 @@ WatchGame(progressFn) {
 Finish(res, text) {
     res.text := text
     return res
+}
+
+; Лог игры в папке игры; если игра стоит в Program Files, обычный пользователь туда писать не может,
+; и Windows перенаправляет запись в %LOCALAPPDATA%\VirtualStore\<тот же путь без буквы диска>
+GameLogCandidates() {
+    if (GameLogFile = "")
+        return []
+    return [GameLogFile, EnvGet("LOCALAPPDATA") "\VirtualStore\" SubStr(GameLogFile, 4)]
+}
+
+; Лог за время игры так и не обновился — вход в мир не увидеть. Если игра дошла до игрового порта,
+; спрашиваем игрока; «да» засчитывается как вход (с пометкой в отчёте).
+AskWorldIfNoLog(res, logSeen, tGame, failText) {
+    if logSeen || !ReachedGamePort(res.ports)
+        return Finish(res, failText)
+    if (MsgBox(T("ask_world_q"), T("btn_ingame"), "YesNo Icon? 0x40000") != "Yes")
+        return Finish(res, failText " (" T("no_game_log") ")")
+    res.ok := true
+    res.sec := Round((A_TickCount - tGame) / 1000)
+    return Finish(res, T("g_world_user"))
+}
+
+ReachedGamePort(seen) {
+    for key in seen
+        for port in GamePorts
+            if (StrSplit(key, ":")[2] = port)
+                return true
+    return false
 }
 
 ReadShared(path) {
