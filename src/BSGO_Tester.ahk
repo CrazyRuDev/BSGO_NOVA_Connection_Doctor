@@ -20,7 +20,7 @@ if !A_IsAdmin {
 #Include "%A_ScriptDir%\lib\scan.ahk"
 #Include "%A_ScriptDir%\lib\ingame.ahk"
 
-global APP_VERSION := "0.7"
+global APP_VERSION := "0.8"
 global ReportsDir := A_ScriptDir "\reports"
 global Busy := false
 global ListsNote := ""
